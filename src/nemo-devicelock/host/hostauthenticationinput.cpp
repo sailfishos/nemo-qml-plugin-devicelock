@@ -93,6 +93,11 @@ HostAuthenticationInput::~HostAuthenticationInput()
 {
 }
 
+bool HostAuthenticationInput::hasAuthenticationInput() const
+{
+    return !m_inputStack.isEmpty();
+}
+
 void HostAuthenticationInput::authorize()
 {
 }
