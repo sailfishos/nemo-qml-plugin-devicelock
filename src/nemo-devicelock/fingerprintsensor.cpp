@@ -388,11 +388,6 @@ void FingerprintSensor::acquireFinger(const QVariant &authenticationToken)
             emit acquiringChanged();
         });
 
-        // Enrollment authorization is valid for one acquisition only.  Drop
-        // the client-side challenge now so a later enrollment requests a new
-        // challenge instead of reusing the consumed value.
-        m_authorization.relinquishChallenge();
-
         emit acquiringChanged();
     }
 }
