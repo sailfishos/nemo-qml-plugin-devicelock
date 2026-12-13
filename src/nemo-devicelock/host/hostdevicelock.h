@@ -80,6 +80,8 @@ public:
 
     virtual int automaticLocking() const;
 
+    bool beginBackgroundUnlock();
+    bool endBackgroundUnlock();
     void unlock();
     void enterSecurityCode(const QString &code) override;
     void requestSecurityCode() override;
@@ -123,7 +125,9 @@ private:
         RepeatingNewSecurityCode,
         ChangingSecurityCode,
         Canceled,
-        AuthenticationError
+        AuthenticationError,
+        BackgroundUnlocking,
+        BackgroundUnlockRequested
     };
 
     inline bool isEnabled() const;

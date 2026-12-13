@@ -101,11 +101,33 @@ bool HostDeviceLock::isEnabled() const
 
 bool HostDeviceLock::isUnlocking() const
 {
-    return m_state != Idle;
+    return m_state != Idle && m_state != BackgroundUnlocking
+            && m_state != BackgroundUnlockRequested;
+}
+
+bool HostDeviceLock::beginBackgroundUnlock()
+{
+    if (m_state != Idle || !isLocked())
+        return false;
+    // Reserve native unlock without registering or activating a UI input.
+    m_state = BackgroundUnlocking;
+    return true;
+}
+
+bool HostDeviceLock::endBackgroundUnlock()
+{
+    const bool requested = m_state == BackgroundUnlockRequested;
+    if (m_state == BackgroundUnlocking || requested)
+        m_state = Idle;
+    return requested;
 }
 
 void HostDeviceLock::unlock()
 {
+    if (m_state == BackgroundUnlocking) {
+        m_state = BackgroundUnlockRequested;
+        return;
+    }
     if (m_state != Idle || state() == DeviceLock::Unlocked) {
         return;
     }
@@ -146,6 +168,8 @@ void HostDeviceLock::enterSecurityCode(const QString &code)
 {
     switch (m_state) {
     case Idle:
+    case BackgroundUnlocking:
+    case BackgroundUnlockRequested:
         break;
     case Authenticating: {
         const int result = unlockWithCode(code);
@@ -340,6 +364,10 @@ void HostDeviceLock::setCodeFinished(int result)
 
 void HostDeviceLock::cancel()
 {
+    // MCE owns cancellation of a background wake transaction. UI registration
+    // changes during its display wake must not discard the authenticated result.
+    if (m_state == BackgroundUnlocking || m_state == BackgroundUnlockRequested)
+        return;
     if (m_state == Unlocking || m_state == ChangingSecurityCode) {
         m_state = Canceled;
     } else if (m_state != Idle && m_state != Canceled) {

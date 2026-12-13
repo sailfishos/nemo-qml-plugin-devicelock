@@ -95,6 +95,7 @@ public:
     void setLocked(bool locked) override;
 
 protected:
+    bool displayOn() const { return m_displayOn; }
     void init();
     void automaticLockingChanged() override;
     void stateChanged() override;
